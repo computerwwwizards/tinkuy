@@ -1,5 +1,5 @@
 import {
-  singleton,
+  scoped,
   type Assembler,
 } from '@computerwwwizards/dependency-injection/presets';
 import { MockItemAclService } from '../../services/item-acl';
@@ -10,20 +10,12 @@ import {
 } from '../tokens';
 import { registerServerFallbackServices } from './server';
 
-function createMockItemAclService(): MockItemAclService {
-  return new MockItemAclService();
-}
-
-function createMockItemDetailAclService(): MockItemDetailAclService {
-  return new MockItemDetailAclService();
-}
-
-function registerMockServices(assembler: Assembler): void {
-  assembler.registerFn(itemServiceToken, singleton(), createMockItemAclService);
-  assembler.registerFn(
+export function registerMockServices(assembler: Assembler): void {
+  assembler.registerClass(itemServiceToken, MockItemAclService, scoped());
+  assembler.registerClass(
     itemDetailServiceToken,
-    singleton(),
-    createMockItemDetailAclService,
+    MockItemDetailAclService,
+    scoped(),
   );
 }
 

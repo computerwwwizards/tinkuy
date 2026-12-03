@@ -61,6 +61,7 @@ When incorporating Inversion of Control (IoC) and Dependency Injection (DI) into
 - Registration modules are named functions defined in separate files and passed directly to `assembler.use()`. Do not create registration callbacks that close over token maps or per-provider configuration.
 - Per-provider configuration is bound as a value in that request scope before the registration modules are applied.
 - Implementation selection may use Node `package.json#imports` conditional mappings so the default and mock registration modules are independently reusable.
+- Register service classes with `registerClass()` and choose `pure()`, `scoped()`, or `singleton()` based on their actual state and lifetime; do not make every binding provider-owned by default. Reserve `registerFn()` for genuine function factories such as third-party client creation.
 
 ---
 

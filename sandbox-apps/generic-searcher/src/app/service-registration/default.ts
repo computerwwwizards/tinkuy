@@ -1,9 +1,7 @@
 import {
-  singleton,
+  scoped,
   type Assembler,
 } from '@computerwwwizards/dependency-injection/presets';
-import type { Client } from 'openapi-fetch';
-import type { ApiPaths } from '../../services/api-paths';
 import { RestItemAclService } from '../../services/rest-item-acl';
 import { RestItemDetailAclService } from '../../services/rest-item-detail-acl';
 import {
@@ -13,26 +11,16 @@ import {
 } from '../tokens';
 import { registerServerFallbackServices } from './server';
 
-function createRestItemAclService(httpClient: Client<ApiPaths>): RestItemAclService {
-  return new RestItemAclService(httpClient);
-}
-
-function createRestItemDetailAclService(
-  httpClient: Client<ApiPaths>,
-): RestItemDetailAclService {
-  return new RestItemDetailAclService(httpClient);
-}
-
-function registerDefaultServices(assembler: Assembler): void {
-  assembler.registerFn(
+export function registerDefaultServices(assembler: Assembler): void {
+  assembler.registerClass(
     itemServiceToken,
-    singleton({ inject: [httpClientToken] }),
-    createRestItemAclService,
+    RestItemAclService,
+    scoped({ inject: [httpClientToken] }),
   );
-  assembler.registerFn(
+  assembler.registerClass(
     itemDetailServiceToken,
-    singleton({ inject: [httpClientToken] }),
-    createRestItemDetailAclService,
+    RestItemDetailAclService,
+    scoped({ inject: [httpClientToken] }),
   );
 }
 
