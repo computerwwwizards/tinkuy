@@ -10,6 +10,7 @@ import {
 } from '@computerwwwizards/example-ui';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useIoc } from '../app/ioc';
+import { itemServiceToken } from '../app/tokens';
 import type { GetItemsResult } from '../services/item-acl';
 import { NetworkErrorFallback } from './NetworkErrorFallback';
 
@@ -93,8 +94,8 @@ export function ItemListSkeleton() {
 }
 
 export function ItemSearchSection() {
-  const { assembler, tokens } = useIoc();
-  const itemService = assembler.get(tokens.itemService);
+  const { assembler } = useIoc();
+  const itemService = assembler.get(itemServiceToken);
   const [searchTerm, setSearchTerm] = useState('');
   const [retryAttempt, setRetryAttempt] = useState(0);
   const debouncedSearchTerm = useDebounce(searchTerm, 300);

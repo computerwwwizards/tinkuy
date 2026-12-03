@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Paper } from '@computerwwwizards/example-ui';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useIoc } from '../ioc';
+import { itemDetailServiceToken } from '../tokens';
 import { ItemDetailDto } from '../../services/item-detail-acl';
 import { NetworkErrorFallback } from '../../components/NetworkErrorFallback';
 
@@ -70,8 +71,8 @@ function ItemDetailSkeleton() {
 export default function Page() {
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
-  const { assembler, tokens } = useIoc();
-  const itemDetailService = assembler.get(tokens.itemDetailService);
+  const { assembler } = useIoc();
+  const itemDetailService = assembler.get(itemDetailServiceToken);
   const [retryAttempt, setRetryAttempt] = useState(0);
 
   const detailPromise = useMemo(() => {

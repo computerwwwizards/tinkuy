@@ -10,6 +10,11 @@ import { RestItemDetailAclService } from '../services/rest-item-detail-acl';
 import type { ApiPaths } from '../services/api-paths';
 import type { Client } from 'openapi-fetch';
 import { IocProvider, useIoc } from './ioc';
+import {
+  httpClientToken,
+  itemDetailServiceToken,
+  itemServiceToken,
+} from './tokens';
 import { ItemSearchSection } from '../components/ItemSearchSection';
 
 afterEach(() => {
@@ -142,41 +147,37 @@ describe('RestItemDetailAclService', () => {
 
 describe('IocProvider and useIoc hook', () => {
   function TestConsumer() {
-    const { assembler, tokens } = useIoc();
-    const httpClient = assembler.get(tokens.httpClient);
-    const itemService = assembler.get(tokens.itemService);
-    const itemDetailService = assembler.get(tokens.itemDetailService);
+    const { assembler } = useIoc();
+    const httpClient = assembler.get(httpClientToken);
+    const itemService = assembler.get(itemServiceToken);
+    const itemDetailService = assembler.get(itemDetailServiceToken);
     return (
       <div data-testid="resolved">
         {httpClient && itemService && itemDetailService ? (
           <>
             <span>Services Resolved</span>
             <span data-testid="item-service">{itemService.constructor.name}</span>
+            <span data-testid="item-detail-service">{itemDetailService.constructor.name}</span>
           </>
         ) : 'Missing Service'}
       </div>
     );
   }
 
-  it('provides container and resolves services including httpClient', () => {
+  it('resolves mock services selected by the package import condition', () => {
     render(
       <IocProvider>
         <TestConsumer />
       </IocProvider>
     );
 
-    expect(screen.getByTestId('resolved').textContent).toBe('Services ResolvedRestItemAclService');
-    expect(screen.getByTestId('item-service').textContent).toBe('RestItemAclService');
-  });
-
-  it('resolves the mock registration condition from the import map', () => {
-    render(
-      <IocProvider condition="mock">
-        <TestConsumer />
-      </IocProvider>
+    expect(screen.getByTestId('resolved').textContent).toBe(
+      'Services ResolvedMockItemAclServiceMockItemDetailAclService',
     );
-
     expect(screen.getByTestId('item-service').textContent).toBe('MockItemAclService');
+    expect(screen.getByTestId('item-detail-service').textContent).toBe(
+      'MockItemDetailAclService',
+    );
   });
 
   it('throws error when used outside IocProvider', () => {
@@ -202,7 +203,7 @@ describe('ItemSearchSection', () => {
 
     await act(async () => {
       render(
-        <IocProvider condition="mock">
+        <IocProvider>
           <ItemSearchSection />
         </IocProvider>
       );
@@ -221,7 +222,7 @@ describe('ItemSearchSection', () => {
   it('renders search input and initial items via Suspense + use(promise)', async () => {
     await act(async () => {
       render(
-        <IocProvider condition="mock">
+        <IocProvider>
           <ItemSearchSection />
         </IocProvider>
       );
@@ -236,7 +237,7 @@ describe('ItemSearchSection', () => {
 
     await act(async () => {
       render(
-        <IocProvider condition="mock">
+        <IocProvider>
           <ItemSearchSection />
         </IocProvider>
       );
