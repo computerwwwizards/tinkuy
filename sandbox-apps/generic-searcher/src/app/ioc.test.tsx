@@ -56,8 +56,8 @@ describe('MockItemDetailAclService', () => {
     expect(item).not.toBeNull();
     expect(item?.name).toBe('Jarjacha');
     expect(item?.formattedNumber).toBe('#001');
-    expect(item?.weight).toBe('75,0 kg');
-    expect(item?.stats.hp).toBe(75);
+    expect(item?.category).toBe('Andean legend');
+    expect(item?.description).toContain('two-headed llama-like creature');
   });
 
   it('returns null for non-existent item id', async () => {
@@ -76,23 +76,21 @@ describe('RestItemAclService', () => {
   it('fetches items from openapi client and maps DTOs', async () => {
     const mockClient = {
       GET: vi.fn().mockImplementation((path: string) => {
-        if (path === '/api/v2/pokemon.json') {
+        if (path === '/api/v2/creatures.json') {
           return Promise.resolve({
             data: {
               results: [
-                { name: 'bulbasaur', url: '/api/v2/pokemon/1.json' },
+                {
+                  id: 1,
+                  name: 'Jarjacha',
+                  category: 'Andean legend',
+                  region: 'Andes',
+                  emoji: '🦙',
+                },
               ],
+              count: 1,
               next: null,
-            },
-          });
-        }
-        if (path === '/api/v2/pokemon/{id}.json') {
-          return Promise.resolve({
-            data: {
-              id: 1,
-              name: 'bulbasaur',
-              types: [{ type: { name: 'grass' } }],
-              sprites: { front_default: null },
+              previous: null,
             },
           });
         }
@@ -103,40 +101,27 @@ describe('RestItemAclService', () => {
     const service = new RestItemAclService(mockClient);
     const result = await service.getItems();
     expect(result.items).toHaveLength(1);
-    expect(result.items[0].name).toBe('Bulbasaur');
-    expect(result.items[0].type).toBe('Grass');
-    expect(result.items[0].emoji).toBe('🌱');
+    expect(result.items[0].name).toBe('Jarjacha');
+    expect(result.items[0].category).toBe('Andean Legend');
+    expect(result.items[0].region).toBe('Andes');
+    expect(result.items[0].emoji).toBe('🦙');
   });
 });
 
 describe('RestItemDetailAclService', () => {
-  it('fetches item detail and species from openapi client', async () => {
+  it('fetches Peruvian creature details from the openapi client', async () => {
     const mockClient = {
       GET: vi.fn().mockImplementation((path: string) => {
-        if (path === '/api/v2/pokemon/{id}.json') {
+        if (path === '/api/v2/creatures/{id}.json') {
           return Promise.resolve({
             data: {
               id: 25,
-              name: 'pikachu',
-              weight: 60,
-              height: 4,
-              types: [{ type: { name: 'electric' } }],
-              sprites: { front_default: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png' },
-              stats: [
-                { stat: { name: 'hp' }, base_stat: 35 },
-                { stat: { name: 'attack' }, base_stat: 55 },
-              ],
-              moves: [{ move: { name: 'static' } }],
-            },
-          });
-        }
-        if (path === '/api/v2/pokemon-species/{id}.json') {
-          return Promise.resolve({
-            data: {
-              color: { name: 'yellow' },
-              flavor_text_entries: [
-                { language: { name: 'en' }, flavor_text: 'Pikachu that can generate powerful electricity.' },
-              ],
+              name: 'Muqui',
+              category: 'Andean mine spirit',
+              region: 'Andean mines',
+              emoji: '⛏️',
+              description: 'A mischievous dwarf goblin inhabiting Andean mines.',
+              traits: ['Mine-dweller', 'Guards mineral veins', 'Mischievous'],
             },
           });
         }
@@ -147,11 +132,11 @@ describe('RestItemDetailAclService', () => {
     const service = new RestItemDetailAclService(mockClient);
     const item = await service.getItemById(25);
     expect(item).not.toBeNull();
-    expect(item?.name).toBe('Pikachu');
+    expect(item?.name).toBe('Muqui');
     expect(item?.formattedNumber).toBe('#025');
-    expect(item?.weight).toBe('6 kg');
-    expect(item?.stats.hp).toBe(35);
-    expect(item?.description).toContain('Pikachu that can generate powerful electricity');
+    expect(item?.category).toBe('Andean mine spirit');
+    expect(item?.region).toBe('Andean mines');
+    expect(item?.description).toContain('Andean mines');
   });
 });
 

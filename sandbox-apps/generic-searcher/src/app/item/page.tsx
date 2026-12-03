@@ -31,7 +31,24 @@ function ItemDetailContent({ detailPromise }: ItemDetailContentProps) {
 
   return (
     <Paper className="p-8 text-center max-w-md mx-auto space-y-4">
+      <div
+        className={`mx-auto flex h-20 w-20 items-center justify-center rounded-full text-4xl ${item.bgClass} ${item.textClass}`}
+        aria-hidden="true"
+      >
+        {item.emoji}
+      </div>
       <h1 className="text-3xl font-bold text-gray-900">{item.name}</h1>
+      <p className="text-sm font-semibold text-gray-600">
+        {item.formattedNumber} · {item.category} · {item.region}
+      </p>
+      <p className="text-gray-700">{item.description}</p>
+      <ul className="flex flex-wrap justify-center gap-2">
+        {item.traits.map((trait) => (
+          <li key={trait} className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-700">
+            {trait}
+          </li>
+        ))}
+      </ul>
       <div>
         <Link href="/" className="text-red-600 hover:underline text-sm">
           &larr; Back to list

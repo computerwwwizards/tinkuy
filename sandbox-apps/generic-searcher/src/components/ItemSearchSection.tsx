@@ -46,38 +46,25 @@ export function ItemList({ queryPromise }: ItemListProps) {
       gap="0.5rem"
     >
       {data.items.map((item) => {
-        const sprite = item.spriteUrl || '';
-
         return (
           <ItemCard
             key={item.id}
             number={item.id}
             image={
-              sprite ? (
-                <img
-                  src={sprite}
-                  alt={item.name}
-                  className="w-18 h-18 object-contain"
-                  onError={(e) => {
-                    const target = e.currentTarget;
-                    target.style.display = 'none';
-                    if (target.nextElementSibling) {
-                      (target.nextElementSibling as HTMLElement).style.display = 'flex';
-                    }
-                  }}
-                />
-              ) : (
-                <div
-                  className={`w-18 h-18 ${item.bgClass} ${item.textClass} rounded-full flex items-center justify-center font-bold text-base`}
-                >
-                  {item.emoji}
-                </div>
-              )
+              <div
+                className={`w-18 h-18 ${item.bgClass} ${item.textClass} rounded-full flex items-center justify-center font-bold text-base`}
+                aria-hidden="true"
+              >
+                {item.emoji}
+              </div>
             }
             name={
-              <Link href={`/item?id=${item.id}`}>
-                {item.name}
-              </Link>
+              <div className="space-y-0.5">
+                <Link href={`/item?id=${item.id}`}>
+                  {item.name}
+                </Link>
+                <span className="block text-xs font-normal text-gray-500">{item.region}</span>
+              </div>
             }
           />
         );

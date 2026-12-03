@@ -1,10 +1,8 @@
 import type {
-  GetPokemonData,
-  GetPokemonResponses,
-  GetPokemonSpeciesData,
-  GetPokemonSpeciesResponses,
-  ListPokemonData,
-  ListPokemonResponses,
+  GetCreatureData,
+  GetCreatureResponses,
+  ListCreaturesData,
+  ListCreaturesResponses,
 } from './api/types.gen';
 
 type JsonResponse<T> = {
@@ -18,34 +16,23 @@ type ErrorResponse = {
 };
 
 export interface ApiPaths {
-  '/api/v2/pokemon.json': {
+  '/api/v2/creatures.json': {
     get: {
       parameters: {
-        query?: NonNullable<ListPokemonData['query']>;
+        query?: NonNullable<ListCreaturesData['query']>;
       };
       responses: {
-        200: JsonResponse<ListPokemonResponses[200]>;
+        200: JsonResponse<ListCreaturesResponses[200]>;
       };
     };
   };
-  '/api/v2/pokemon/{id}.json': {
+  '/api/v2/creatures/{id}.json': {
     get: {
       parameters: {
-        path: GetPokemonData['path'];
+        path: GetCreatureData['path'];
       };
       responses: {
-        200: JsonResponse<GetPokemonResponses[200]>;
-        404: ErrorResponse;
-      };
-    };
-  };
-  '/api/v2/pokemon-species/{id}.json': {
-    get: {
-      parameters: {
-        path: GetPokemonSpeciesData['path'];
-      };
-      responses: {
-        200: JsonResponse<GetPokemonSpeciesResponses[200]>;
+        200: JsonResponse<GetCreatureResponses[200]>;
         404: ErrorResponse;
       };
     };

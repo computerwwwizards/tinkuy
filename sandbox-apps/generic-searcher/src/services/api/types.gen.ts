@@ -4,117 +4,74 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}/tinkuy` | (string & {});
 };
 
-export type PokemonList = {
+export type CreatureList = {
     count: number;
     next: string | null;
     previous: string | null;
-    results: Array<PokemonSummary>;
+    results: Array<CreatureSummary>;
 };
 
-export type PokemonSummary = {
-    name: string;
-    url: string;
-};
-
-export type Pokemon = {
+export type CreatureSummary = {
     id: number;
     name: string;
-    weight: number;
-    height: number;
-    types: Array<{
-        slot: number;
-        type: NamedResource;
-    }>;
-    sprites: {
-        front_default: string | null;
-    };
-    stats: Array<{
-        base_stat: number;
-        stat: NamedResource;
-    }>;
-    moves: Array<{
-        move: NamedResource;
-    }>;
+    category: string;
+    region: string;
+    /**
+     * Text emoji used as the creature's local illustration.
+     */
+    emoji: string;
 };
 
-export type PokemonSpecies = {
-    color: NamedResource;
-    flavor_text_entries: Array<{
-        language: NamedResource;
-        flavor_text: string;
-    }>;
-};
-
-export type NamedResource = {
+export type Creature = {
+    id: number;
     name: string;
-    url: string;
+    category: string;
+    region: string;
+    emoji: string;
+    description: string;
+    traits: Array<string>;
 };
 
-export type ListPokemonData = {
+export type ListCreaturesData = {
     body?: never;
     path?: never;
     query?: {
         limit?: number;
         offset?: number;
     };
-    url: '/api/v2/pokemon.json';
+    url: '/api/v2/creatures.json';
 };
 
-export type ListPokemonResponses = {
+export type ListCreaturesResponses = {
     /**
-     * A static list of sample items
+     * A list of sample Peruvian creatures
      */
-    200: PokemonList;
+    200: CreatureList;
 };
 
-export type ListPokemonResponse = ListPokemonResponses[keyof ListPokemonResponses];
+export type ListCreaturesResponse = ListCreaturesResponses[keyof ListCreaturesResponses];
 
-export type GetPokemonData = {
+export type GetCreatureData = {
     body?: never;
     path: {
         id: number;
     };
     query?: never;
-    url: '/api/v2/pokemon/{id}.json';
+    url: '/api/v2/creatures/{id}.json';
 };
 
-export type GetPokemonErrors = {
+export type GetCreatureErrors = {
     /**
-     * Item not found
+     * Creature not found
      */
     404: unknown;
 };
 
-export type GetPokemonResponses = {
+export type GetCreatureResponses = {
     /**
-     * Sample item details
+     * Creature details and folklore notes
      */
-    200: Pokemon;
+    200: Creature;
 };
 
-export type GetPokemonResponse = GetPokemonResponses[keyof GetPokemonResponses];
-
-export type GetPokemonSpeciesData = {
-    body?: never;
-    path: {
-        id: number;
-    };
-    query?: never;
-    url: '/api/v2/pokemon-species/{id}.json';
-};
-
-export type GetPokemonSpeciesErrors = {
-    /**
-     * Species not found
-     */
-    404: unknown;
-};
-
-export type GetPokemonSpeciesResponses = {
-    /**
-     * Sample item species details
-     */
-    200: PokemonSpecies;
-};
-
-export type GetPokemonSpeciesResponse = GetPokemonSpeciesResponses[keyof GetPokemonSpeciesResponses];
+export type GetCreatureResponse = GetCreatureResponses[keyof GetCreatureResponses];
