@@ -1,0 +1,9 @@
+{
+  "id": 25,
+  "name": "Muqui",
+  "category": "Andean mine spirit",
+  "region": "Andean mines",
+  "emoji": "⛏️",
+  "description": "A mischievous dwarf goblin inhabiting Andean mines, guarding hidden gold and silver veins.",
+  "traits": ["Mine-dweller", "Guards mineral veins", "Mischievous"]
+}

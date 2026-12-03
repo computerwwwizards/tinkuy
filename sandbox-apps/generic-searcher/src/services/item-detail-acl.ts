@@ -1,33 +1,31 @@
 import { INITIAL_MOCK_ITEMS } from './item-acl';
-
-export interface ItemStats {
-  hp: number;
-  atk: number;
-  def: number;
-  satk: number;
-  sdef: number;
-  spd: number;
-}
+import { getCategoryPresentation } from './rest-item-utils';
 
 export interface ItemDetailDto {
   id: number;
   name: string;
   formattedNumber: string;
-  spriteUrl: string;
-  types: string[];
+  category: string;
+  region: string;
   emoji: string;
   bgClass: string;
   textClass: string;
-  themeColor: string;
-  weight: string;
-  height: string;
-  moves: string[];
   description: string;
-  stats: ItemStats;
+  traits: string[];
 }
 
 export interface ItemDetailAclService {
   getItemById(id: number | string): Promise<ItemDetailDto | null>;
+}
+
+interface ItemDetailRecord {
+  id: number;
+  name: string;
+  category: string;
+  region: string;
+  emoji: string;
+  description: string;
+  traits: string[];
 }
 
 const err = new Error('Bail out to client-side rendering') as Error & {
@@ -42,104 +40,93 @@ export class ServerMockItemDetailAclService implements ItemDetailAclService {
   }
 }
 
-export const INITIAL_MOCK_ITEM_DETAILS: Record<number, ItemDetailDto> = {
+export const INITIAL_MOCK_ITEM_DETAILS: Record<number, ItemDetailRecord> = {
   1: {
     id: 1,
     name: 'Jarjacha',
-    formattedNumber: '#001',
-    spriteUrl: '',
-    types: ['Mythical', 'Beast'],
+    category: 'Andean legend',
+    region: 'Andes',
     emoji: '🦙',
-    bgClass: 'bg-emerald-500',
-    textClass: 'text-emerald-700',
-    themeColor: '#74CB48',
-    weight: '75,0 kg',
-    height: '1,8 m',
-    moves: ['Night Howl', 'Terror Glance'],
+    traits: ['Two-headed', 'Night-roaming', 'Mountain legend'],
     description: 'A two-headed llama-like creature born from ancient transgression that terrorizes the Andes mountains at night.',
-    stats: {
-      hp: 75,
-      atk: 80,
-      def: 70,
-      satk: 65,
-      sdef: 65,
-      spd: 85,
-    },
   },
   4: {
     id: 4,
     name: 'Pishtaco',
-    formattedNumber: '#004',
-    spriteUrl: '',
-    types: ['Shadow'],
+    category: 'Andean legend',
+    region: 'Andean highlands',
     emoji: '🗡️',
-    bgClass: 'bg-amber-500',
-    textClass: 'text-amber-700',
-    themeColor: '#F57D31',
-    weight: '80,0 kg',
-    height: '1,8 m',
-    moves: ['Fat Extract', 'Silent Shadow'],
+    traits: ['Wanders lonely roads', 'Shape-shifting figure', 'Night legend'],
     description: 'A sinister pale figure that haunts lonely mountain highways, harvesting fat from unwary travelers.',
-    stats: {
-      hp: 70,
-      atk: 85,
-      def: 60,
-      satk: 75,
-      sdef: 65,
-      spd: 90,
-    },
   },
   7: {
     id: 7,
     name: 'Tunche',
-    formattedNumber: '#007',
-    spriteUrl: '',
-    types: ['Spirit'],
+    category: 'Amazonian spirit',
+    region: 'Amazon rainforest',
     emoji: '👻',
-    bgClass: 'bg-sky-500',
-    textClass: 'text-sky-700',
-    themeColor: '#64B5F6',
-    weight: '0,0 kg',
-    height: '1,5 m',
-    moves: ['Jungle Whistle', 'Mist Vanish'],
+    traits: ['Whistles in the forest', 'Elusive presence', 'Night spirit'],
     description: 'A mysterious whistle echoing through the Amazonian jungle, guarding the forest and luring travelers.',
-    stats: {
-      hp: 60,
-      atk: 65,
-      def: 70,
-      satk: 95,
-      sdef: 90,
-      spd: 80,
-    },
   },
   25: {
     id: 25,
     name: 'Muqui',
-    formattedNumber: '#025',
-    spriteUrl: '',
-    types: ['Earth'],
+    category: 'Andean mine spirit',
+    region: 'Andean mines',
     emoji: '⛏️',
-    bgClass: 'bg-yellow-500',
-    textClass: 'text-yellow-700',
-    themeColor: '#F9CF30',
-    weight: '25,0 kg',
-    height: '0,5 m',
-    moves: ['Gold Pulse', 'Mine Collapse'],
+    traits: ['Mine-dweller', 'Guards mineral veins', 'Mischievous'],
     description: 'A mischievous dwarf goblin inhabiting Andean mines, guarding hidden gold and silver veins.',
-    stats: {
-      hp: 65,
-      atk: 75,
-      def: 85,
-      satk: 70,
-      sdef: 70,
-      spd: 60,
-    },
+  },
+  39: {
+    id: 39,
+    name: 'Chullachaqui',
+    category: 'Amazonian guardian',
+    region: 'Amazon rainforest',
+    emoji: '🌿',
+    traits: ['Forest guardian', 'Takes many forms', 'Leaves a mismatched footprint'],
+    description: 'A shape-shifting forest guardian said to lead travelers away from danger or deeper into the rainforest.',
+  },
+  94: {
+    id: 94,
+    name: 'Supay',
+    category: 'Andean deity',
+    region: 'Andes',
+    emoji: '👹',
+    traits: ['Underworld figure', 'Connected to mountain spirits', 'Ambiguous protector'],
+    description: 'A powerful figure in Andean tradition associated with the underworld and the spirits of the mountains.',
+  },
+  133: {
+    id: 133,
+    name: 'Amaru',
+    category: 'Andean serpent',
+    region: 'Andes',
+    emoji: '🐍',
+    traits: ['Serpentine', 'Water symbolism', 'World-bridging presence'],
+    description: 'A great serpent of Andean stories, associated with water, renewal, and the connection between worlds.',
+  },
+  143: {
+    id: 143,
+    name: 'Ekeko',
+    category: 'Andean prosperity figure',
+    region: 'Altiplano',
+    emoji: '🧧',
+    traits: ['Brings abundance', 'Carries miniature gifts', 'Celebrated in the Andes'],
+    description: 'A beloved figure of prosperity and abundance, traditionally shown carrying miniature goods and gifts.',
+  },
+  150: {
+    id: 150,
+    name: 'Naylamp',
+    category: 'Moche mythic founder',
+    region: 'Northern Peru',
+    emoji: '🦅',
+    traits: ['Sea-borne arrival', 'Founder figure', 'Northern coastal tradition'],
+    description: 'A legendary founder remembered in northern Peruvian tradition, said to have arrived from across the sea.',
   },
 };
 
 export class MockItemDetailAclService implements ItemDetailAclService {
   constructor(
-    private detailsRecord: Record<number, ItemDetailDto> = INITIAL_MOCK_ITEM_DETAILS,
+    private detailsRecord: Record<number, ItemDetailRecord> = INITIAL_MOCK_ITEM_DETAILS,
     private delayMs = 200
   ) {}
 
@@ -150,35 +137,32 @@ export class MockItemDetailAclService implements ItemDetailAclService {
       await new Promise((resolve) => setTimeout(resolve, this.delayMs));
     }
 
-    if (this.detailsRecord[numId]) {
-      return this.detailsRecord[numId];
+    const record = this.detailsRecord[numId];
+    if (record) {
+      return this.toDto(record);
     }
 
-    const base = INITIAL_MOCK_ITEMS.find((p) => p.id === numId);
+    const base = INITIAL_MOCK_ITEMS.find((item) => item.id === numId);
     if (!base) return null;
 
-    return {
+    return this.toDto({
       id: base.id,
       name: base.name,
-      formattedNumber: `#${base.id.toString().padStart(3, '0')}`,
-      spriteUrl: '',
-      types: [base.type],
+      category: base.category,
+      region: base.region,
       emoji: base.emoji,
-      bgClass: base.bgClass,
-      textClass: base.textClass,
-      themeColor: '#A8A77A',
-      weight: '10,0 kg',
-      height: '1,0 m',
-      moves: ['Tackle'],
-      description: `A wild ${base.name} appeared in the generic searcher probe.`,
-      stats: {
-        hp: 50,
-        atk: 50,
-        def: 50,
-        satk: 50,
-        sdef: 50,
-        spd: 50,
-      },
+      description: `${base.name} is a figure from Peruvian folklore associated with ${base.region}.`,
+      traits: [],
+    });
+  }
+
+  private toDto(record: ItemDetailRecord): ItemDetailDto {
+    const presentation = getCategoryPresentation(record.category);
+    return {
+      ...record,
+      formattedNumber: `#${record.id.toString().padStart(3, '0')}`,
+      bgClass: presentation.bgClass,
+      textClass: presentation.textClass,
     };
   }
 }

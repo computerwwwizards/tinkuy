@@ -7,18 +7,21 @@
     "dev": "next dev",
     "build:sw": "workbox generateSW workbox-config.cjs",
     "build": "pnpm build:sw && next build",
+    "generate:api": "openapi-ts -f openapi-ts.config.ts",
     "start": "next start"
   },
   "dependencies": {
-    "@computerwwwizards/dependency-injection": "^1.8.2",
+    "@computerwwwizards/dependency-injection": "^2.0.4",
     "@computerwwwizards/example-ui": "workspace:*",
     "@computerwwwizards/tinkuy-react": "workspace:*",
-    "next": "^16.0.0",
+    "next": "^16.4.6",
     "openapi-fetch": "^0.17.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "react-error-boundary": "^6.1.6"
   },
   "devDependencies": {
+    "@hey-api/openapi-ts": "0.99.0",
     "@tailwindcss/postcss": "^4.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^22.0.0",
@@ -26,7 +29,7 @@
     "@types/react-dom": "^19.0.0",
     "jsdom": "^30.1.3",
     "tailwindcss": "^4.0.0",
-    "typescript": "^5.7.0",
+    "typescript": "6.0.3",
     "workbox-cli": "^7.4.1"
   }
 }

@@ -3,16 +3,18 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, cleanup, fireEvent, act } from '@testing-library/react';
 import React from 'react';
-import { BasicContainer } from '@computerwwwizards/dependency-injection';
 import { MockItemAclService, INITIAL_MOCK_ITEMS } from '../services/item-acl';
 import { MockItemDetailAclService, ServerMockItemDetailAclService, INITIAL_MOCK_ITEM_DETAILS } from '../services/item-detail-acl';
 import { RestItemAclService } from '../services/rest-item-acl';
 import { RestItemDetailAclService } from '../services/rest-item-detail-acl';
-import { IocProvider, useIoc, AppContainerServices } from './ioc';
-import { ItemSearchSection } from './components/ItemSearchSection';
+import type { ApiPaths } from '../services/api-paths';
+import type { Client } from 'openapi-fetch';
+import { IocProvider, useIoc } from './ioc';
+import { ItemSearchSection } from '../components/ItemSearchSection';
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
 });
 
 describe('MockItemAclService', () => {
@@ -54,8 +56,8 @@ describe('MockItemDetailAclService', () => {
     expect(item).not.toBeNull();
     expect(item?.name).toBe('Jarjacha');
     expect(item?.formattedNumber).toBe('#001');
-    expect(item?.weight).toBe('75,0 kg');
-    expect(item?.stats.hp).toBe(75);
+    expect(item?.category).toBe('Andean legend');
+    expect(item?.description).toContain('two-headed llama-like creature');
   });
 
   it('returns null for non-existent item id', async () => {
@@ -74,93 +76,84 @@ describe('RestItemAclService', () => {
   it('fetches items from openapi client and maps DTOs', async () => {
     const mockClient = {
       GET: vi.fn().mockImplementation((path: string) => {
-        if (path === '/api/v2/pokemon/') {
+        if (path === '/api/v2/creatures.json') {
           return Promise.resolve({
             data: {
               results: [
-                { name: 'bulbasaur', url: 'https://pokeapi.co/api/v2/pokemon/1/' },
+                {
+                  id: 1,
+                  name: 'Jarjacha',
+                  category: 'Andean legend',
+                  region: 'Andes',
+                  emoji: '🦙',
+                },
               ],
+              count: 1,
               next: null,
-            },
-          });
-        }
-        if (path === '/api/v2/pokemon/{id}/') {
-          return Promise.resolve({
-            data: {
-              id: 1,
-              name: 'bulbasaur',
-              types: [{ type: { name: 'grass' } }],
+              previous: null,
             },
           });
         }
         return Promise.resolve({ data: null });
       }),
-    } as any;
+    } as unknown as Client<ApiPaths>;
 
     const service = new RestItemAclService(mockClient);
     const result = await service.getItems();
     expect(result.items).toHaveLength(1);
-    expect(result.items[0].name).toBe('Bulbasaur');
-    expect(result.items[0].type).toBe('Grass');
-    expect(result.items[0].emoji).toBe('🌱');
+    expect(result.items[0].name).toBe('Jarjacha');
+    expect(result.items[0].category).toBe('Andean Legend');
+    expect(result.items[0].region).toBe('Andes');
+    expect(result.items[0].emoji).toBe('🦙');
   });
 });
 
 describe('RestItemDetailAclService', () => {
-  it('fetches item detail and species from openapi client', async () => {
+  it('fetches Peruvian creature details from the openapi client', async () => {
     const mockClient = {
       GET: vi.fn().mockImplementation((path: string) => {
-        if (path === '/api/v2/pokemon/{id}/') {
+        if (path === '/api/v2/creatures/{id}.json') {
           return Promise.resolve({
             data: {
               id: 25,
-              name: 'pikachu',
-              weight: 60,
-              height: 4,
-              types: [{ type: { name: 'electric' } }],
-              sprites: { front_default: 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png' },
-              stats: [
-                { stat: { name: 'hp' }, base_stat: 35 },
-                { stat: { name: 'attack' }, base_stat: 55 },
-              ],
-              moves: [{ move: { name: 'static' } }],
-            },
-          });
-        }
-        if (path === '/api/v2/pokemon-species/{id}/') {
-          return Promise.resolve({
-            data: {
-              color: { name: 'yellow' },
-              flavor_text_entries: [
-                { language: { name: 'en' }, flavor_text: 'Pikachu that can generate powerful electricity.' },
-              ],
+              name: 'Muqui',
+              category: 'Andean mine spirit',
+              region: 'Andean mines',
+              emoji: '⛏️',
+              description: 'A mischievous dwarf goblin inhabiting Andean mines.',
+              traits: ['Mine-dweller', 'Guards mineral veins', 'Mischievous'],
             },
           });
         }
         return Promise.resolve({ data: null });
       }),
-    } as any;
+    } as unknown as Client<ApiPaths>;
 
     const service = new RestItemDetailAclService(mockClient);
     const item = await service.getItemById(25);
     expect(item).not.toBeNull();
-    expect(item?.name).toBe('Pikachu');
+    expect(item?.name).toBe('Muqui');
     expect(item?.formattedNumber).toBe('#025');
-    expect(item?.weight).toBe('6 kg');
-    expect(item?.stats.hp).toBe(35);
-    expect(item?.description).toContain('Pikachu that can generate powerful electricity');
+    expect(item?.category).toBe('Andean mine spirit');
+    expect(item?.region).toBe('Andean mines');
+    expect(item?.description).toContain('Andean mines');
   });
 });
 
 describe('IocProvider and useIoc hook', () => {
   function TestConsumer() {
-    const ioc = useIoc();
-    const httpClient = ioc.get('httpClient');
-    const itemService = ioc.get('itemService');
-    const itemDetailService = ioc.get('itemDetailService');
+    const { assembler, tokens } = useIoc();
+    const httpClient = assembler.get(tokens.httpClient);
+    const itemService = assembler.get(tokens.itemService);
+    const itemDetailService = assembler.get(tokens.itemDetailService);
     return (
       <div data-testid="resolved">
-        {httpClient && itemService && itemDetailService ? 'Services Resolved' : 'Missing Service'}
+        {httpClient && itemService && itemDetailService ? (
+          <>
+            <span>Services Resolved</span>
+            <span data-testid="item-service">{itemService.constructor.name}</span>
+          </>
+        ) : 'Missing Service'}
       </div>
     );
   }
@@ -172,7 +165,18 @@ describe('IocProvider and useIoc hook', () => {
       </IocProvider>
     );
 
-    expect(screen.getByTestId('resolved').textContent).toBe('Services Resolved');
+    expect(screen.getByTestId('resolved').textContent).toBe('Services ResolvedRestItemAclService');
+    expect(screen.getByTestId('item-service').textContent).toBe('RestItemAclService');
+  });
+
+  it('resolves the mock registration condition from the import map', () => {
+    render(
+      <IocProvider condition="mock">
+        <TestConsumer />
+      </IocProvider>
+    );
+
+    expect(screen.getByTestId('item-service').textContent).toBe('MockItemAclService');
   });
 
   it('throws error when used outside IocProvider', () => {
@@ -186,25 +190,45 @@ describe('IocProvider and useIoc hook', () => {
 });
 
 describe('ItemSearchSection', () => {
-  function createFastContainer() {
-    const container = new BasicContainer<AppContainerServices>();
-    container.bindTo('httpClient', () => ({ GET: vi.fn() } as any), 'singleton');
-    container.bindTo('itemService', () => new MockItemAclService(INITIAL_MOCK_ITEMS, 0), 'singleton');
-    container.bindTo('itemDetailService', () => new MockItemDetailAclService(INITIAL_MOCK_ITEM_DETAILS, 0), 'singleton');
-    return container;
-  }
+  it('shows a network error fallback and retries the failed request', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const getItems = vi
+      .spyOn(MockItemAclService.prototype, 'getItems')
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValue({
+        items: INITIAL_MOCK_ITEMS,
+        nextCursor: undefined,
+      });
+
+    await act(async () => {
+      render(
+        <IocProvider condition="mock">
+          <ItemSearchSection />
+        </IocProvider>
+      );
+    });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Check your connection and try again.');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    });
+
+    expect(getItems).toHaveBeenCalledTimes(2);
+    expect(await screen.findByText('Jarjacha')).toBeDefined();
+  });
 
   it('renders search input and initial items via Suspense + use(promise)', async () => {
     await act(async () => {
       render(
-        <IocProvider overrideContainer={createFastContainer()}>
+        <IocProvider condition="mock">
           <ItemSearchSection />
         </IocProvider>
       );
     });
 
     expect(screen.getByPlaceholderText('Search')).toBeDefined();
-    expect(screen.getByText('Jarjacha')).toBeDefined();
+    expect(await screen.findByText('Jarjacha')).toBeDefined();
   });
 
   it('filters results when search input changes', async () => {
@@ -212,10 +236,14 @@ describe('ItemSearchSection', () => {
 
     await act(async () => {
       render(
-        <IocProvider overrideContainer={createFastContainer()}>
+        <IocProvider condition="mock">
           <ItemSearchSection />
         </IocProvider>
       );
+    });
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(200);
     });
 
     const input = screen.getByPlaceholderText('Search');
@@ -223,7 +251,14 @@ describe('ItemSearchSection', () => {
 
     await act(async () => {
       fireEvent.change(input, { target: { value: 'Pishtaco' } });
-      vi.advanceTimersByTime(350);
+    });
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300);
+    });
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(200);
     });
 
     expect(screen.getByText('Pishtaco')).toBeDefined();

@@ -1,11 +1,11 @@
 export interface ItemDto {
   id: number;
   name: string;
-  type: string;
+  category: string;
+  region: string;
   bgClass: string;
   textClass: string;
   emoji: string;
-  spriteUrl?: string;
 }
 
 export interface GetItemsQuery {
@@ -24,15 +24,15 @@ export interface ItemAclService {
 }
 
 export const INITIAL_MOCK_ITEMS: ItemDto[] = [
-  { id: 1, name: 'Jarjacha', type: 'Mythical', bgClass: 'bg-emerald-100', textClass: 'text-emerald-700', emoji: '🦙', spriteUrl: '' },
-  { id: 4, name: 'Pishtaco', type: 'Shadow', bgClass: 'bg-amber-100', textClass: 'text-amber-700', emoji: '🗡️', spriteUrl: '' },
-  { id: 7, name: 'Tunche', type: 'Spirit', bgClass: 'bg-sky-100', textClass: 'text-sky-700', emoji: '👻', spriteUrl: '' },
-  { id: 25, name: 'Muqui', type: 'Earth', bgClass: 'bg-yellow-100', textClass: 'text-yellow-700', emoji: '⛏️', spriteUrl: '' },
-  { id: 39, name: 'Chullachaqui', type: 'Nature', bgClass: 'bg-pink-100', textClass: 'text-pink-700', emoji: '🌿', spriteUrl: '' },
-  { id: 94, name: 'Supay', type: 'Underworld', bgClass: 'bg-purple-100', textClass: 'text-purple-700', emoji: '👹', spriteUrl: '' },
-  { id: 133, name: 'Amaru', type: 'Dragon', bgClass: 'bg-stone-100', textClass: 'text-stone-700', emoji: '🐍', spriteUrl: '' },
-  { id: 143, name: 'Ekeko', type: 'Fortune', bgClass: 'bg-blue-100', textClass: 'text-blue-700', emoji: '🧧', spriteUrl: '' },
-  { id: 150, name: 'Naylamp', type: 'Divine', bgClass: 'bg-indigo-100', textClass: 'text-indigo-700', emoji: '🦅', spriteUrl: '' },
+  { id: 1, name: 'Jarjacha', category: 'Andean legend', region: 'Andes', bgClass: 'bg-emerald-100', textClass: 'text-emerald-700', emoji: '🦙' },
+  { id: 4, name: 'Pishtaco', category: 'Andean legend', region: 'Andean highlands', bgClass: 'bg-amber-100', textClass: 'text-amber-700', emoji: '🗡️' },
+  { id: 7, name: 'Tunche', category: 'Amazonian spirit', region: 'Amazon rainforest', bgClass: 'bg-sky-100', textClass: 'text-sky-700', emoji: '👻' },
+  { id: 25, name: 'Muqui', category: 'Andean mine spirit', region: 'Andean mines', bgClass: 'bg-yellow-100', textClass: 'text-yellow-700', emoji: '⛏️' },
+  { id: 39, name: 'Chullachaqui', category: 'Amazonian guardian', region: 'Amazon rainforest', bgClass: 'bg-pink-100', textClass: 'text-pink-700', emoji: '🌿' },
+  { id: 94, name: 'Supay', category: 'Andean deity', region: 'Andes', bgClass: 'bg-purple-100', textClass: 'text-purple-700', emoji: '👹' },
+  { id: 133, name: 'Amaru', category: 'Andean serpent', region: 'Andes', bgClass: 'bg-stone-100', textClass: 'text-stone-700', emoji: '🐍' },
+  { id: 143, name: 'Ekeko', category: 'Andean prosperity figure', region: 'Altiplano', bgClass: 'bg-blue-100', textClass: 'text-blue-700', emoji: '🧧' },
+  { id: 150, name: 'Naylamp', category: 'Moche mythic founder', region: 'Northern Peru', bgClass: 'bg-indigo-100', textClass: 'text-indigo-700', emoji: '🦅' },
 ];
 
 const err = new Error('Bail out to client-side rendering') as Error & {

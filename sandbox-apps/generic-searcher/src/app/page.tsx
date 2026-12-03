@@ -1,5 +1,5 @@
-import { ItemSearchSection } from './components/ItemSearchSection';
-import { ItemHeader } from './components/ItemHeader';
+import { ItemSearchSection } from '../components/ItemSearchSection';
+import { ItemHeader } from '../components/ItemHeader';
 
 export default function Page() {
   return (
