@@ -2,23 +2,23 @@ import {
   singleton,
   type Assembler,
 } from '@computerwwwizards/dependency-injection/presets';
-import type { AppServiceTokens, RegistrationModule } from '../ioc-types';
 import { ServerMockItemAclService } from '../../services/item-acl';
 import { ServerMockItemDetailAclService } from '../../services/item-detail-acl';
+import { itemDetailServiceToken, itemServiceToken } from '../tokens';
 
-export function registerServerFallbackServices(
-  tokens: AppServiceTokens,
-): RegistrationModule {
-  return (assembler: Assembler) => {
-    assembler.registerFn(
-      tokens.itemService,
-      singleton(),
-      () => new ServerMockItemAclService(),
-    );
-    assembler.registerFn(
-      tokens.itemDetailService,
-      singleton(),
-      () => new ServerMockItemDetailAclService(),
-    );
-  };
+function createServerMockItemAclService(): ServerMockItemAclService {
+  return new ServerMockItemAclService();
+}
+
+function createServerMockItemDetailAclService(): ServerMockItemDetailAclService {
+  return new ServerMockItemDetailAclService();
+}
+
+export function registerServerFallbackServices(assembler: Assembler): void {
+  assembler.registerFn(itemServiceToken, singleton(), createServerMockItemAclService);
+  assembler.registerFn(
+    itemDetailServiceToken,
+    singleton(),
+    createServerMockItemDetailAclService,
+  );
 }

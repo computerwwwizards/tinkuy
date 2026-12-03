@@ -10,6 +10,11 @@ import { RestItemDetailAclService } from '../services/rest-item-detail-acl';
 import type { ApiPaths } from '../services/api-paths';
 import type { Client } from 'openapi-fetch';
 import { IocProvider, useIoc } from './ioc';
+import {
+  httpClientToken,
+  itemDetailServiceToken,
+  itemServiceToken,
+} from './tokens';
 import { ItemSearchSection } from '../components/ItemSearchSection';
 
 afterEach(() => {
@@ -142,10 +147,10 @@ describe('RestItemDetailAclService', () => {
 
 describe('IocProvider and useIoc hook', () => {
   function TestConsumer() {
-    const { assembler, tokens } = useIoc();
-    const httpClient = assembler.get(tokens.httpClient);
-    const itemService = assembler.get(tokens.itemService);
-    const itemDetailService = assembler.get(tokens.itemDetailService);
+    const { assembler } = useIoc();
+    const httpClient = assembler.get(httpClientToken);
+    const itemService = assembler.get(itemServiceToken);
+    const itemDetailService = assembler.get(itemDetailServiceToken);
     return (
       <div data-testid="resolved">
         {httpClient && itemService && itemDetailService ? (

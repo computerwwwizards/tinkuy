@@ -55,6 +55,13 @@ When incorporating Inversion of Control (IoC) and Dependency Injection (DI) into
 ### 3.4 Consumption via Custom Hook
 - Consumers access registered container dependencies via a strongly-typed hook (e.g., `useIoc()`), ensuring clear error reporting if consumed outside the provider tree.
 
+### 3.5 Reusable Tokens and Registration Modules
+- Service tokens are exported individually from a dedicated token module rather than grouped into a token object.
+- A module-scoped assembler may own token identities only; application services must be registered in a fresh request scope created by the provider's lazy `useState` initializer.
+- Registration modules are named functions defined in separate files and passed directly to `assembler.use()`. Do not create registration callbacks that close over token maps or per-provider configuration.
+- Per-provider configuration is bound as a value in that request scope before the registration modules are applied.
+- Implementation selection may use Node `package.json#imports` conditional mappings so the default and mock registration modules are independently reusable.
+
 ---
 
 ## 4. Consequences
@@ -63,6 +70,7 @@ When incorporating Inversion of Control (IoC) and Dependency Injection (DI) into
 - **Request Isolation:** Completely eliminates cross-request memory contamination on the server.
 - **Reference Stability:** Guarantees singleton instances bound to the container remain stable across client re-renders.
 - **Type Safety & Modularity:** Cleanly decouples domain logic and Anti-Corruption Layers (ACL) from UI rendering logic.
+- **Reusable Composition:** Individually exported tokens and named registration functions can be reused without recreating closures or passing token maps.
 
 ### Trade-offs
 - Container services are only accessible within client component trees wrapped by the `IocProvider`.
