@@ -3,16 +3,18 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { render, screen, cleanup, fireEvent, act } from '@testing-library/react';
 import React from 'react';
-import { BasicContainer } from '@computerwwwizards/dependency-injection';
 import { MockItemAclService, INITIAL_MOCK_ITEMS } from '../services/item-acl';
 import { MockItemDetailAclService, ServerMockItemDetailAclService, INITIAL_MOCK_ITEM_DETAILS } from '../services/item-detail-acl';
 import { RestItemAclService } from '../services/rest-item-acl';
 import { RestItemDetailAclService } from '../services/rest-item-detail-acl';
-import { IocProvider, useIoc, AppContainerServices } from './ioc';
-import { ItemSearchSection } from './components/ItemSearchSection';
+import type { ApiPaths } from '../services/api-paths';
+import type { Client } from 'openapi-fetch';
+import { IocProvider, useIoc } from './ioc';
+import { ItemSearchSection } from '../components/ItemSearchSection';
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
 });
 
 describe('MockItemAclService', () => {
@@ -74,28 +76,29 @@ describe('RestItemAclService', () => {
   it('fetches items from openapi client and maps DTOs', async () => {
     const mockClient = {
       GET: vi.fn().mockImplementation((path: string) => {
-        if (path === '/api/v2/pokemon/') {
+        if (path === '/api/v2/pokemon.json') {
           return Promise.resolve({
             data: {
               results: [
-                { name: 'bulbasaur', url: 'https://pokeapi.co/api/v2/pokemon/1/' },
+                { name: 'bulbasaur', url: '/api/v2/pokemon/1.json' },
               ],
               next: null,
             },
           });
         }
-        if (path === '/api/v2/pokemon/{id}/') {
+        if (path === '/api/v2/pokemon/{id}.json') {
           return Promise.resolve({
             data: {
               id: 1,
               name: 'bulbasaur',
               types: [{ type: { name: 'grass' } }],
+              sprites: { front_default: null },
             },
           });
         }
         return Promise.resolve({ data: null });
       }),
-    } as any;
+    } as unknown as Client<ApiPaths>;
 
     const service = new RestItemAclService(mockClient);
     const result = await service.getItems();
@@ -110,7 +113,7 @@ describe('RestItemDetailAclService', () => {
   it('fetches item detail and species from openapi client', async () => {
     const mockClient = {
       GET: vi.fn().mockImplementation((path: string) => {
-        if (path === '/api/v2/pokemon/{id}/') {
+        if (path === '/api/v2/pokemon/{id}.json') {
           return Promise.resolve({
             data: {
               id: 25,
@@ -127,7 +130,7 @@ describe('RestItemDetailAclService', () => {
             },
           });
         }
-        if (path === '/api/v2/pokemon-species/{id}/') {
+        if (path === '/api/v2/pokemon-species/{id}.json') {
           return Promise.resolve({
             data: {
               color: { name: 'yellow' },
@@ -139,7 +142,7 @@ describe('RestItemDetailAclService', () => {
         }
         return Promise.resolve({ data: null });
       }),
-    } as any;
+    } as unknown as Client<ApiPaths>;
 
     const service = new RestItemDetailAclService(mockClient);
     const item = await service.getItemById(25);
@@ -154,13 +157,18 @@ describe('RestItemDetailAclService', () => {
 
 describe('IocProvider and useIoc hook', () => {
   function TestConsumer() {
-    const ioc = useIoc();
-    const httpClient = ioc.get('httpClient');
-    const itemService = ioc.get('itemService');
-    const itemDetailService = ioc.get('itemDetailService');
+    const { assembler, tokens } = useIoc();
+    const httpClient = assembler.get(tokens.httpClient);
+    const itemService = assembler.get(tokens.itemService);
+    const itemDetailService = assembler.get(tokens.itemDetailService);
     return (
       <div data-testid="resolved">
-        {httpClient && itemService && itemDetailService ? 'Services Resolved' : 'Missing Service'}
+        {httpClient && itemService && itemDetailService ? (
+          <>
+            <span>Services Resolved</span>
+            <span data-testid="item-service">{itemService.constructor.name}</span>
+          </>
+        ) : 'Missing Service'}
       </div>
     );
   }
@@ -172,7 +180,18 @@ describe('IocProvider and useIoc hook', () => {
       </IocProvider>
     );
 
-    expect(screen.getByTestId('resolved').textContent).toBe('Services Resolved');
+    expect(screen.getByTestId('resolved').textContent).toBe('Services ResolvedRestItemAclService');
+    expect(screen.getByTestId('item-service').textContent).toBe('RestItemAclService');
+  });
+
+  it('resolves the mock registration condition from the import map', () => {
+    render(
+      <IocProvider condition="mock">
+        <TestConsumer />
+      </IocProvider>
+    );
+
+    expect(screen.getByTestId('item-service').textContent).toBe('MockItemAclService');
   });
 
   it('throws error when used outside IocProvider', () => {
@@ -186,25 +205,45 @@ describe('IocProvider and useIoc hook', () => {
 });
 
 describe('ItemSearchSection', () => {
-  function createFastContainer() {
-    const container = new BasicContainer<AppContainerServices>();
-    container.bindTo('httpClient', () => ({ GET: vi.fn() } as any), 'singleton');
-    container.bindTo('itemService', () => new MockItemAclService(INITIAL_MOCK_ITEMS, 0), 'singleton');
-    container.bindTo('itemDetailService', () => new MockItemDetailAclService(INITIAL_MOCK_ITEM_DETAILS, 0), 'singleton');
-    return container;
-  }
+  it('shows a network error fallback and retries the failed request', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const getItems = vi
+      .spyOn(MockItemAclService.prototype, 'getItems')
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValue({
+        items: INITIAL_MOCK_ITEMS,
+        nextCursor: undefined,
+      });
+
+    await act(async () => {
+      render(
+        <IocProvider condition="mock">
+          <ItemSearchSection />
+        </IocProvider>
+      );
+    });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Check your connection and try again.');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    });
+
+    expect(getItems).toHaveBeenCalledTimes(2);
+    expect(await screen.findByText('Jarjacha')).toBeDefined();
+  });
 
   it('renders search input and initial items via Suspense + use(promise)', async () => {
     await act(async () => {
       render(
-        <IocProvider overrideContainer={createFastContainer()}>
+        <IocProvider condition="mock">
           <ItemSearchSection />
         </IocProvider>
       );
     });
 
     expect(screen.getByPlaceholderText('Search')).toBeDefined();
-    expect(screen.getByText('Jarjacha')).toBeDefined();
+    expect(await screen.findByText('Jarjacha')).toBeDefined();
   });
 
   it('filters results when search input changes', async () => {
@@ -212,10 +251,14 @@ describe('ItemSearchSection', () => {
 
     await act(async () => {
       render(
-        <IocProvider overrideContainer={createFastContainer()}>
+        <IocProvider condition="mock">
           <ItemSearchSection />
         </IocProvider>
       );
+    });
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(200);
     });
 
     const input = screen.getByPlaceholderText('Search');
@@ -223,7 +266,14 @@ describe('ItemSearchSection', () => {
 
     await act(async () => {
       fireEvent.change(input, { target: { value: 'Pishtaco' } });
-      vi.advanceTimersByTime(350);
+    });
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(300);
+    });
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(200);
     });
 
     expect(screen.getByText('Pishtaco')).toBeDefined();

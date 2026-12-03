@@ -1,0 +1,22 @@
+{
+  "id": 4,
+  "name": "charmander",
+  "weight": 85,
+  "height": 6,
+  "types": [
+    { "slot": 1, "type": { "name": "fire", "url": "/api/v2/type/fire.json" } }
+  ],
+  "sprites": { "front_default": null },
+  "stats": [
+    { "base_stat": 39, "stat": { "name": "hp", "url": "/api/v2/stat/hp.json" } },
+    { "base_stat": 52, "stat": { "name": "attack", "url": "/api/v2/stat/attack.json" } },
+    { "base_stat": 43, "stat": { "name": "defense", "url": "/api/v2/stat/defense.json" } },
+    { "base_stat": 60, "stat": { "name": "special-attack", "url": "/api/v2/stat/special-attack.json" } },
+    { "base_stat": 50, "stat": { "name": "special-defense", "url": "/api/v2/stat/special-defense.json" } },
+    { "base_stat": 65, "stat": { "name": "speed", "url": "/api/v2/stat/speed.json" } }
+  ],
+  "moves": [
+    { "move": { "name": "ember", "url": "/api/v2/move/ember.json" } },
+    { "move": { "name": "scratch", "url": "/api/v2/move/scratch.json" } }
+  ]
+}

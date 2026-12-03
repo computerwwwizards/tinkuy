@@ -1,0 +1,9 @@
+{
+  "color": { "name": "green", "url": "/api/v2/pokemon-color/green.json" },
+  "flavor_text_entries": [
+    {
+      "language": { "name": "en", "url": "/api/v2/language/en.json" },
+      "flavor_text": "A seed rests on its back and grows with it."
+    }
+  ]
+}

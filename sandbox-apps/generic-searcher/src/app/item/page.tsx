@@ -1,11 +1,13 @@
 'use client';
 
-import React, { use, useMemo, Suspense } from 'react';
+import React, { use, useMemo, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Paper } from '@computerwwwizards/example-ui';
+import { ErrorBoundary } from 'react-error-boundary';
 import { useIoc } from '../ioc';
 import { ItemDetailDto } from '../../services/item-detail-acl';
+import { NetworkErrorFallback } from '../../components/NetworkErrorFallback';
 
 interface ItemDetailContentProps {
   detailPromise: Promise<ItemDetailDto | null>;
@@ -51,19 +53,29 @@ function ItemDetailSkeleton() {
 export default function Page() {
   const searchParams = useSearchParams();
   const id = searchParams.get('id');
-  const ioc = useIoc();
-  const itemDetailService = ioc.get('itemDetailService');
+  const { assembler, tokens } = useIoc();
+  const itemDetailService = assembler.get(tokens.itemDetailService);
+  const [retryAttempt, setRetryAttempt] = useState(0);
 
   const detailPromise = useMemo(() => {
     if (!id) return Promise.resolve(null);
     return itemDetailService.getItemById(id);
-  }, [itemDetailService, id]);
+  }, [itemDetailService, id, retryAttempt]);
 
   return (
     <main className="p-4 max-w-[64rem] mx-auto min-h-screen flex flex-col justify-center items-center">
-      <Suspense fallback={<ItemDetailSkeleton />}>
-        <ItemDetailContent detailPromise={detailPromise} />
-      </Suspense>
+      <ErrorBoundary
+        key={`${id}:${retryAttempt}`}
+        fallbackRender={() => (
+          <NetworkErrorFallback
+            onRetry={() => setRetryAttempt((attempt) => attempt + 1)}
+          />
+        )}
+      >
+        <Suspense fallback={<ItemDetailSkeleton />}>
+          <ItemDetailContent detailPromise={detailPromise} />
+        </Suspense>
+      </ErrorBoundary>
     </main>
   );
 }

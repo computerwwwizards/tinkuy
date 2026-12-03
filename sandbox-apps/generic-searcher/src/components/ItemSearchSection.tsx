@@ -8,8 +8,10 @@ import {
   Paper,
   ItemCard,
 } from '@computerwwwizards/example-ui';
-import { useIoc } from '../ioc';
-import { GetItemsResult } from '../../services/item-acl';
+import { ErrorBoundary } from 'react-error-boundary';
+import { useIoc } from '../app/ioc';
+import type { GetItemsResult } from '../services/item-acl';
+import { NetworkErrorFallback } from './NetworkErrorFallback';
 
 function useDebounce<T>(value: T, delayMs = 300): T {
   const [debouncedValue, setDebouncedValue] = useState<T>(value);
@@ -104,14 +106,15 @@ export function ItemListSkeleton() {
 }
 
 export function ItemSearchSection() {
-  const ioc = useIoc();
-  const itemService = ioc.get('itemService');
+  const { assembler, tokens } = useIoc();
+  const itemService = assembler.get(tokens.itemService);
   const [searchTerm, setSearchTerm] = useState('');
+  const [retryAttempt, setRetryAttempt] = useState(0);
   const debouncedSearchTerm = useDebounce(searchTerm, 300);
 
   const queryPromise = useMemo(() => {
     return itemService.getItems({ search: debouncedSearchTerm });
-  }, [itemService, debouncedSearchTerm]);
+  }, [itemService, debouncedSearchTerm, retryAttempt]);
 
   return (
     <div className="space-y-4 flex-1 flex flex-col min-h-0">
@@ -129,9 +132,18 @@ export function ItemSearchSection() {
 
       <section className="flex-1 flex flex-col min-h-0 pt-2">
         <Paper className="flex-1 px-3 py-4" shadow="inner">
-          <Suspense fallback={<ItemListSkeleton />}>
-            <ItemList queryPromise={queryPromise} />
-          </Suspense>
+          <ErrorBoundary
+            key={`${debouncedSearchTerm}:${retryAttempt}`}
+            fallbackRender={() => (
+              <NetworkErrorFallback
+                onRetry={() => setRetryAttempt((attempt) => attempt + 1)}
+              />
+            )}
+          >
+            <Suspense fallback={<ItemListSkeleton />}>
+              <ItemList queryPromise={queryPromise} />
+            </Suspense>
+          </ErrorBoundary>
         </Paper>
       </section>
     </div>

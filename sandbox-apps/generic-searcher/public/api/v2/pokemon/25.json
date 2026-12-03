@@ -1,0 +1,22 @@
+{
+  "id": 25,
+  "name": "pikachu",
+  "weight": 60,
+  "height": 4,
+  "types": [
+    { "slot": 1, "type": { "name": "electric", "url": "/api/v2/type/electric.json" } }
+  ],
+  "sprites": { "front_default": null },
+  "stats": [
+    { "base_stat": 35, "stat": { "name": "hp", "url": "/api/v2/stat/hp.json" } },
+    { "base_stat": 55, "stat": { "name": "attack", "url": "/api/v2/stat/attack.json" } },
+    { "base_stat": 40, "stat": { "name": "defense", "url": "/api/v2/stat/defense.json" } },
+    { "base_stat": 50, "stat": { "name": "special-attack", "url": "/api/v2/stat/special-attack.json" } },
+    { "base_stat": 50, "stat": { "name": "special-defense", "url": "/api/v2/stat/special-defense.json" } },
+    { "base_stat": 90, "stat": { "name": "speed", "url": "/api/v2/stat/speed.json" } }
+  ],
+  "moves": [
+    { "move": { "name": "thunder-shock", "url": "/api/v2/move/thunder-shock.json" } },
+    { "move": { "name": "quick-attack", "url": "/api/v2/move/quick-attack.json" } }
+  ]
+}

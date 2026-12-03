@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import './globals.css';
-import { BootingAnimation } from './components/BootingAnimation';
+import { BootingAnimation } from '../components/BootingAnimation';
 import { IocProvider } from './ioc';
 
 export const metadata = {
@@ -17,7 +17,9 @@ export default function RootLayout({
     <html lang="en">
       <body className="bg-identity-primary text-white min-h-screen">
         <BootingAnimation />
-        <IocProvider>{children}</IocProvider>
+        <IocProvider apiBaseUrl={process.env.NEXT_PUBLIC_BASE_PATH || '/tinkuy'}>
+          {children}
+        </IocProvider>
       </body>
     </html>
   );
