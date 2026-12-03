@@ -5,10 +5,23 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
+    "dev:mock": "node --conditions=mock ./node_modules/next/dist/bin/next dev",
     "build:sw": "workbox generateSW workbox-config.cjs",
     "build": "pnpm build:sw && next build",
     "generate:api": "openapi-ts -f openapi-ts.config.ts",
     "start": "next start"
+  },
+  "imports": {
+    "#service-registration": {
+      "mock": {
+        "react-server": "./src/app/service-registration/server.ts",
+        "default": "./src/app/service-registration/mock.ts"
+      },
+      "default": {
+        "react-server": "./src/app/service-registration/server.ts",
+        "default": "./src/app/service-registration/default.ts"
+      }
+    }
   },
   "dependencies": {
     "@computerwwwizards/dependency-injection": "^2.0.4",
